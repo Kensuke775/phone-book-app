@@ -19,4 +19,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // shadcn/ui生成コンポーネントは、コンポーネントとcvaのvariant定数を
+    // 同じファイルからexportする構成が標準のため、react-refreshのルールを適用しない
+    files: ['src/components/ui/**/*.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ])

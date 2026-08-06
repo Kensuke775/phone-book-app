@@ -1,6 +1,18 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 
 // ReactQueryを入れる前の取得
 // const fetchContacts = async () => {
@@ -47,7 +59,9 @@ function App() {
   const { data: contacts = [] } = useQuery<Contact[]>({
     queryKey: ['contacts', keyword],
     queryFn: async () => {
-      const url = keyword ? `http://localhost:8080/api/contacts/search?keyword=${encodeURIComponent(keyword)}` : 'http://localhost:8080/api/contacts';
+      const url = keyword
+        ? `http://localhost:8080/api/contacts/search?keyword=${encodeURIComponent(keyword)}`
+        : 'http://localhost:8080/api/contacts';
       const response = await fetch(url);
       return response.json();
     },
@@ -118,36 +132,120 @@ function App() {
     setEditingId(contact.id);
   };
 
+  const handleCancelEdit = () => {
+    setForm({ name: '', kana: '', phoneNumber: '', email: '', address: '' });
+    setEditingId(null);
+  };
+
   return (
-    <div>
-      <div>
-        {contacts.map((contact) => (
-          <li key={contact.id}>
-            <div>
-              <p>{contact?.name}</p>
-              <button onClick={() => handleEditClick(contact)}>編集</button>
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-4xl space-y-6 p-6">
+        <h1 className="text-2xl font-semibold tracking-tight">電話帳</h1>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {editindId !== null ? '連絡先を編集' : '新規登録'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="name">名前</Label>
+                <Input id="name" name="name" value={form.name} onChange={handleChange} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="kana">ふりがな</Label>
+                <Input id="kana" name="kana" value={form.kana} onChange={handleChange} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="phoneNumber">電話番号</Label>
+                <Input
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  value={form.phoneNumber}
+                  onChange={handleChange}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="email">メールアドレス</Label>
+                <Input id="email" name="email" value={form.email} onChange={handleChange} />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="address">住所</Label>
+                <Input id="address" name="address" value={form.address} onChange={handleChange} />
+              </div>
+              <div className="flex gap-2 sm:col-span-2">
+                <Button type="submit">{editindId !== null ? '更新する' : '登録する'}</Button>
+                {editindId !== null && (
+                  <Button type="button" variant="outline" onClick={handleCancelEdit}>
+                    キャンセル
+                  </Button>
+                )}
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">連絡先一覧</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Input
+              name="keyword"
+              placeholder="名前・ふりがなで検索"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              className="max-w-sm"
+            />
+            <div className="overflow-x-auto rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>名前</TableHead>
+                    <TableHead>ふりがな</TableHead>
+                    <TableHead>電話番号</TableHead>
+                    <TableHead>メールアドレス</TableHead>
+                    <TableHead>住所</TableHead>
+                    <TableHead className="text-right">操作</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {contacts.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-muted-foreground">
+                        連絡先がありません
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    contacts.map((contact) => (
+                      <TableRow key={contact.id}>
+                        <TableCell className="font-medium">{contact.name}</TableCell>
+                        <TableCell>{contact.kana}</TableCell>
+                        <TableCell>{contact.phoneNumber}</TableCell>
+                        <TableCell>{contact.email}</TableCell>
+                        <TableCell>{contact.address}</TableCell>
+                        <TableCell className="text-right space-x-2">
+                          <Button variant="outline" size="sm" onClick={() => handleEditClick(contact)}>
+                            編集
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleDelete(contact.id)}
+                          >
+                            削除
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
             </div>
-            <div>{contact?.kana}</div>
-            <div>{contact?.phoneNumber}</div>
-            <div>{contact?.email}</div>
-            <div>{contact?.address}</div>
-            <button onClick={() => handleDelete(contact.id)}>削除</button>
-          </li>
-        ))}
-      </div>
-      <div>
-        <p>名前 - かなで検索</p>
-        <input type="text" name="keyword" onChange={(e) => setKeyword(e.target.value)} value={keyword} />
-      </div>
-      <div>
-        <form name="submit" onSubmit={handleSubmit}>
-          <input type="text" name="name" onChange={handleChange} value={form.name} />
-          <input type="text" name="kana" onChange={handleChange} value={form.kana} />
-          <input type="text" name="phoneNumber" onChange={handleChange} value={form.phoneNumber} />
-          <input type="text" name="email" onChange={handleChange} value={form.email} />
-          <input type="text" name="address" onChange={handleChange} value={form.address} />
-          <button>送信</button>
-        </form>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
