@@ -38,4 +38,14 @@ public class ContactService {
         contactRepository.deleteById(id);
      }
 
+     public Contact updateContact(Long id, Contact updatedContact) {
+        Contact existingContact = contactRepository.findById(id).orElseThrow();
+        existingContact.setName(updatedContact.getName());
+        existingContact.setKana(updatedContact.getKana());
+        existingContact.setPhoneNumber(updatedContact.getPhoneNumber());
+        existingContact.setEmail(updatedContact.getEmail());
+        existingContact.setAddress(updatedContact.getAddress());
+        return contactRepository.save(existingContact);
+    }
+
 }
