@@ -42,6 +42,7 @@ function App() {
     address: '',
   });
   const [keyword, setKeyword] = useState('');
+  const [editindId, setEditingId] = useState<number | null>(null);
 
   const { data: contacts = [] } = useQuery<Contact[]>({
     queryKey: ['contacts', keyword],
@@ -49,6 +50,21 @@ function App() {
       const url = keyword ? `http://localhost:8080/api/contacts/search?keyword=${encodeURIComponent(keyword)}` : 'http://localhost:8080/api/contacts';
       const response = await fetch(url);
       return response.json();
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, contact }: { id: number; contact: typeof form }) => {
+      await fetch(`http://localhost:8080/api/contacts/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(contact),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      setForm({ name: '', kana: '', phoneNumber: '', email: '', address: '' });
+      setEditingId(null);
     },
   });
 
@@ -66,12 +82,14 @@ function App() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      setForm({ name: '', kana: '', phoneNumber: '', email: '', address: '' });
     },
   });
 
   const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
-    createMutation.mutate(form);
+    if (editindId !== null) updateMutation.mutate({ id: editindId, contact: form });
+    else createMutation.mutate(form);
   };
 
   const deleteMutation = useMutation({
@@ -89,12 +107,26 @@ function App() {
     deleteMutation.mutate(id);
   };
 
+  const handleEditClick = (contact: Contact) => {
+    setForm({
+      name: contact.name,
+      kana: contact.kana,
+      phoneNumber: contact.phoneNumber,
+      email: contact.email ?? '',
+      address: contact.address ?? '',
+    });
+    setEditingId(contact.id);
+  };
+
   return (
     <div>
       <div>
         {contacts.map((contact) => (
           <li key={contact.id}>
-            <div>{contact?.name}</div>
+            <div>
+              <p>{contact?.name}</p>
+              <button onClick={() => handleEditClick(contact)}>編集</button>
+            </div>
             <div>{contact?.kana}</div>
             <div>{contact?.phoneNumber}</div>
             <div>{contact?.email}</div>
