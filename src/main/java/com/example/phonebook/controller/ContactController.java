@@ -1,5 +1,4 @@
 package com.example.phonebook.controller;
-
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,14 +12,19 @@ import com.example.phonebook.entity.Contact;
 import java.util.List;
 import java.util.Optional;
 
+//クロスオリジン用
+import org.springframework.web.bind.annotation.CrossOrigin;
+@CrossOrigin(origins = "http://localhost:5173")
+
+@RestController
+@RequestMapping("/api/contacts")
+
 // @RestController
 // このクラスが「HTTPリクエストを受け取って、JSONを直接返す」役割であることを示す印です。Next.jsでAPI Routeのファイル(route.tsなど)を作った時と同じ立ち位置で、「ここがAPIのエンドポイントですよ」とSpring Bootに伝えています。
 
-@RestController
 
 // @RequestMapping("/api/contacts")
 // クラス全体に共通するURLの土台部分を指定します。これを付けておくと、クラスの中の各メソッドは/api/contactsから始まるURLとして扱われます(重複を書かなくて済むための省略記法)。
-@RequestMapping("/api/contacts")
 
 public class ContactController {
     private final ContactService contactService;
