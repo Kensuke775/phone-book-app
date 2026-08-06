@@ -23,7 +23,6 @@ import { useQuery } from '@tanstack/react-query';
 // 4. isLoadingなど
 // はい、useQuery・useMutationの戻り値に最初から含まれています。追加のコードなしで使えます。
 
-
 type Contact = {
   id: number;
   name: string;
@@ -42,11 +41,13 @@ function App() {
     email: '',
     address: '',
   });
+  const [keyword, setKeyword] = useState('');
 
   const { data: contacts = [] } = useQuery<Contact[]>({
-    queryKey: ['contacts'],
+    queryKey: ['contacts', keyword],
     queryFn: async () => {
-      const response = await fetch('http://localhost:8080/api/contacts');
+      const url = keyword ? `http://localhost:8080/api/contacts/search?keyword=${encodeURIComponent(keyword)}` : 'http://localhost:8080/api/contacts';
+      const response = await fetch(url);
       return response.json();
     },
   });
@@ -57,7 +58,7 @@ function App() {
 
   const createMutation = useMutation({
     mutationFn: async (newContact: typeof form) => {
-      await fetch(`http://localhost:8080/api/contacts/contacts`, {
+      await fetch(`http://localhost:8080/api/contacts`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newContact),
@@ -101,6 +102,10 @@ function App() {
             <button onClick={() => handleDelete(contact.id)}>削除</button>
           </li>
         ))}
+      </div>
+      <div>
+        <p>名前 - かなで検索</p>
+        <input type="text" name="keyword" onChange={(e) => setKeyword(e.target.value)} value={keyword} />
       </div>
       <div>
         <form name="submit" onSubmit={handleSubmit}>
