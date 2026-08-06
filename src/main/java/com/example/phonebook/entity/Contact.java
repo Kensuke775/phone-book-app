@@ -1,6 +1,8 @@
 package com.example.phonebook.entity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,17 +27,21 @@ public class Contact {
     // 4. name (NOT NULL なので @Column(nullable = false) を付ける)
     //    型は String
     @Column(nullable = false)
+    @NotBlank
     private String name;
 
     // 5. kana (NOT NULL)
     @Column(nullable = false)
+    @NotBlank
     private String kana;
 
     // 6. phoneNumber (NOT NULL)
     //    Javaのフィールド名はキャメルケースでOK → 自動でDBの phone_number に対応する
     @Column(nullable = false)
+    @NotBlank
     private String phoneNumber;
     // 7. email (NULL許容 → @Column は付けなくていい)
+    @Email
     private String email;
     // 8. address (NULL許容)
     private String address;

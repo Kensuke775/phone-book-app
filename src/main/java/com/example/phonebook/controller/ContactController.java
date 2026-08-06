@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.phonebook.service.ContactService;
+
+import jakarta.validation.Valid;
+
 import com.example.phonebook.entity.Contact;
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +59,7 @@ public class ContactController {
     // GET(データを取得する時)とPOST(データを新規作成する時)のHTTPリクエストを、それぞれ対応するメソッドに紐付けます。ZasekiでGET関数、POST関数をファイルにexportしていたのと同じ役割ですが、Spring Bootではファイルの位置ではなくアノテーションでこれを表現します。
 
     @PostMapping
-    public Contact createContact(@RequestBody Contact contact) {
+    public Contact createContact(@Valid @RequestBody Contact contact) {
         return this.contactService.createContact(contact);
     }
 
@@ -71,7 +74,7 @@ public class ContactController {
     }
 
     @PutMapping("/{id}")
-    public Contact updateContact(@PathVariable Long id, @RequestBody Contact contact) {
+    public Contact updateContact(@PathVariable Long id, @Valid @RequestBody Contact contact) {
         return contactService.updateContact(id, contact);
     }
 }
